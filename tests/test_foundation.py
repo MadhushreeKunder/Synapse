@@ -1,8 +1,13 @@
 import pytest
 
-from synapse.domain import Accepted, Failed, TaskOutcome, TaskSpec, TaskState
+from synapse.domain import TaskOutcome, TaskSpec, TaskState
 from synapse.providers import Message, ModelRequest, ModelResponse, ScriptedProvider
 from synapse.scheduling import Scheduler
+from synapse.verification import CheckFinding, RequiredCheck, VerificationReport, Verifier
+
+
+def matches_expected_token(task: TaskSpec, candidate: str) -> CheckFinding:
+    return CheckFinding(passed=candidate in task.acceptance_criteria)
 
 
 @pytest.mark.asyncio
@@ -29,17 +34,23 @@ async def test_runner_checks_mock_output_before_releasing_dependents(
         ),
     ]
 
+    verifier = Verifier([RequiredCheck(name="expected-token", evaluate=matches_expected_token)])
+    reports: dict[str, VerificationReport] = {}
+
     async def runner(task: TaskSpec) -> TaskOutcome:
         response = await provider.generate(
             ModelRequest(
                 model="local-test", messages=(Message(role="user", content=task.description),)
             )
         )
-        if response.text not in task.acceptance_criteria:
-            return Failed(error="Output did not match the expected token")
-        return Accepted(output=response.text)
+        verification = verifier.verify(task, response.text)
+        reports[task.id] = verification.report
+        return verification.outcome
 
     report = await Scheduler(max_concurrency=2).run(plan, runner)
+    accepted = expected == TaskState.ACCEPTED
     assert report.results["finish"].state == expected
+    assert reports["prepare"].accepted == accepted
+    assert list(reports) == (["prepare", "finish"] if accepted else ["prepare"])
     prompts = [call.messages[0].content for call in provider.calls]
-    assert prompts == (["Prepare", "Finish"] if expected == TaskState.ACCEPTED else ["Prepare"])
+    assert prompts == (["Prepare", "Finish"] if accepted else ["Prepare"])

@@ -7,7 +7,9 @@
 3. **Sandbox and verification.** Introduce scoped Docker execution before
    running generated code. Tie independent tests, feature mappings, statechart
    checks, and applicable browser tests to candidate artifacts. Add human
-   approval for persistent corrections.
+   approval for persistent corrections. The text verifier now returns evidence
+   for required in-process checks. Persisted evidence and sandboxed checks
+   follow in later increments.
 4. **Persistence and recovery.** Store runs, attempts, architectural decisions,
    and artifact references in SQLite. Add checkpoint recovery, retries,
    escalation, and revalidation of replanned work.

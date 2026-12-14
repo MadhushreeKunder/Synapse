@@ -13,5 +13,6 @@
 - Before handing off, run `python -m ruff check .`,
   `python -m mypy src tests`, `python -m pytest`, and `git diff --check`.
   Explain what changed, why, and what remains unverified.
-- Keep commits small and meaningful. Obtain explicit approval before pushing to
-  GitHub.
+- Keep commits small and meaningful. Create a separate branch for each feature,
+  subfeature, and bug fix. After the initial project publish, merge into `main`
+  through pull requests. Obtain explicit approval before pushing to GitHub.
