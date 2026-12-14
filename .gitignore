@@ -1,0 +1,37 @@
+# Local runtime and Python environments
+/.tools/
+/.venv/
+/venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+
+# Quality and coverage outputs
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+/coverage.xml
+/htmlcov/
+
+# Local secrets and run state
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+/artifacts/
+/runs/
+.DS_Store
