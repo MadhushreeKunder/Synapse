@@ -38,6 +38,11 @@ Accepted prerequisites release downstream work.
   callable that accepts a spec and returns `Accepted` or `Failed`. The runner
   owns execution and the acceptance decision. Inputs such as prior artifacts can
   live in the caller's runner until an artifact store is introduced.
+- `synapse.verification` depends on the domain. The caller registers named
+  `RequiredCheck` functions and invokes `Verifier.verify(task, candidate)` from
+  its runner. The verifier returns the runner outcome and a report containing
+  the task ID, the SHA-256 of the candidate's UTF-8 bytes, and ordered check
+  evidence. The scheduler's runner interface stays the same.
 
 The initial report contains results keyed by task ID and an ordered transition
 log. Sequence numbers are local to one run. When multiple completions are observed
@@ -102,6 +107,13 @@ completed attempts and accepted artifacts so restored work can validate them
 before resuming.
 
 ## Verification and trust boundaries
+
+The initial verifier runs a nonempty set of short, trusted, in-process checks
+in configuration order. A check may report pass or fail and add a diagnostic.
+An exception or invalid result records an error, and the remaining checks still
+run. Acceptance requires every check to pass. The runner supplies the mapping
+from task criteria to checks and owns the report's lifetime. Checks should
+treat the candidate as text data.
 
 Use independent tests, lint, strict typing, and architecture rules as baseline
 gates. Map each feature's acceptance criteria to executable checks and use

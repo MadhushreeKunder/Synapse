@@ -12,6 +12,7 @@ _ALLOWED_INTERNAL = {
     "synapse.domain": {"synapse.domain"},
     "synapse.providers": {"synapse.domain", "synapse.providers"},
     "synapse.scheduling": {"synapse.domain", "synapse.scheduling"},
+    "synapse.verification": {"synapse.domain", "synapse.verification"},
 }
 _VENDOR_SDKS = (
     "anthropic",
@@ -69,6 +70,8 @@ def test_foundation_imports_respect_module_boundaries() -> None:
         ("from .. import providers", "synapse.domain", "synapse.providers"),
         ("from . import providers", "synapse", "synapse.providers"),
         ("from synapse import providers", "synapse.scheduling", "synapse.providers"),
+        ("from synapse import verification", "synapse.scheduling", "synapse.verification"),
+        ("from synapse import providers", "synapse.verification", "synapse.providers"),
         ("if False:\n    from google import genai", "synapse.providers", "google.genai"),
         ("import openai as client", "synapse.providers", "openai"),
     ],

@@ -6,9 +6,10 @@ supervise work performed by smaller coding models while deterministic checks
 preserve correctness and maintainability at lower inference cost.
 
 The foundation provides typed task and provider contracts, a scripted offline
-provider, and an asynchronous DAG scheduler. The scheduler limits concurrency,
-requires accepted prerequisites, and lets independent branches finish after a
-failure. The caller supplies the runner and makes acceptance decisions.
+provider, an asynchronous DAG scheduler, and deterministic verification for text
+outputs. The scheduler limits concurrency, requires accepted prerequisites, and
+lets independent branches finish after a failure. The caller supplies the runner
+and configures the required checks.
 
 ## Quick start
 
@@ -58,6 +59,17 @@ plan = [
 report = asyncio.run(Scheduler(max_concurrency=2).run(plan, run_task))
 print(report.results["implement"].state.value)  # accepted
 ```
+
+## Try the verifier
+
+```sh
+python -m pytest -v tests/test_verification.py tests/test_foundation.py
+```
+
+The integration test gives a mock provider an expected output and then an
+approval message. Only the expected output passes the check and releases the
+dependent task. The runner can keep the verification report to inspect the
+check results and the SHA-256 digest of the candidate.
 
 The [architecture](ARCHITECTURE.md) explains module boundaries and lifecycle
 semantics. The [roadmap](ROADMAP.md) covers verification, sandboxed execution,
